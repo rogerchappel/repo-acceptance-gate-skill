@@ -37,7 +37,7 @@ try {
   }
 
   const tarball = join(packDirectory, filename);
-  execFileSync("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund", tarball], {
+  execFileSync("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--no-save", "--package-lock=false", tarball], {
     cwd: consumerDirectory,
     stdio: "pipe",
   });
