@@ -8,8 +8,8 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/*.js test/*.test.js",
-    "build": "node --check src/*.js test/*.test.js",
+    "check": "for file in src/*.js test/*.test.js; do node --check \"$file\" || exit; done",
+    "build": "for file in src/*.js test/*.test.js; do node --check \"$file\" || exit; done",
     "smoke": "node src/cli.js check fixtures/node-package --format markdown",
     "package:smoke": "node scripts/package-smoke.mjs",
     "release:check": "npm test && npm run check && npm run build && npm run smoke && npm run package:smoke"
