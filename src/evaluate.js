@@ -24,6 +24,7 @@ export function evaluate(scan, policyInput = {}) {
     root: scan.root,
     packageName: scan.package?.name || null,
     recommendation,
+    manifests: scan.manifests,
     summary: { passCount, totalChecks: checks.length, missingRequiredDocs, missingRecommendedDocs, missingScripts, blockers },
     checks,
     commands: Object.fromEntries(Object.entries(scan.scripts).filter(([name, command]) => policy.requiredScripts.includes(name) && typeof command === "string" && command.trim()))

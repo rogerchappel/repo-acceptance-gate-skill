@@ -69,7 +69,7 @@ The CLI does not publish packages, create tags, modify branch protection, call L
 
 ## Limitations
 
-The V1 detector is strongest for Node-style agent-skill repos. Non-Node repositories still get docs and fixture checks but fewer command hints.
+The scanner reports root-level Python `pyproject.toml` and `requirements.txt` as independent presence signals and Rust `Cargo.toml` as a project manifest. A `Cargo.lock` alone is not a project signal. These checks only confirm a regular file exists: they do not parse metadata, discover nested projects, inspect `setup.cfg` or `setup.py`, execute language tools, or infer build and test quality. Non-Node repositories still get docs and fixture checks but fewer command hints.
 
 ## Verification
 

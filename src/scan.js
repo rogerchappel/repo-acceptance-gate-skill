@@ -12,6 +12,13 @@ export async function scanRepo(root, policyInput = {}) {
     root: absolute,
     package: packageJson,
     scripts: packageJson?.scripts || {},
+    manifests: {
+      python: {
+        pyprojectToml: await isRegularFile(path.join(absolute, "pyproject.toml")),
+        requirementsTxt: await isRegularFile(path.join(absolute, "requirements.txt"))
+      },
+      rust: { cargoToml: await isRegularFile(path.join(absolute, "Cargo.toml")) }
+    },
     docs: await detectFiles(absolute, unique([...defaultDetectedDocs, ...policy.requiredDocs, ...policy.recommendedDocs])),
     fixtureDirs: await detectFixtureDirs(absolute, unique(policy.fixtureDirs)),
     validationScripts: await listScripts(path.join(absolute, "scripts"))
@@ -100,6 +107,14 @@ async function isNonEmptyFile(file) {
   try {
     const metadata = await lstat(file);
     return metadata.isFile() && metadata.size > 0;
+  } catch {
+    return false;
+  }
+}
+
+async function isRegularFile(file) {
+  try {
+    return (await lstat(file)).isFile();
   } catch {
     return false;
   }
