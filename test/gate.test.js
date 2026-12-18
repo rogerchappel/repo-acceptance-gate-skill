@@ -24,6 +24,27 @@ test("ships a complete node package fixture", async () => {
   assert.equal(report.summary.missingScripts.length, 0);
 });
 
+test("detects bounded root Python and Rust manifest presence in reports", async () => {
+  const root = mkdtempSync(path.join(tmpdir(), "acceptance-gate-language-manifests-"));
+  const policy = { requiredDocs: [], recommendedDocs: [], requiredScripts: [], fixtureDirs: [] };
+  try {
+    const empty = evaluate(await scanRepo(root, policy), policy);
+    assert.deepEqual(empty.manifests, { python: { pyprojectToml: false, requirementsTxt: false }, rust: { cargoToml: false } });
+    assert.match(renderMarkdown(empty), /Python pyproject\.toml: absent/);
+    writeFileSync(path.join(root, "pyproject.toml"), "");
+    assert.equal((await scanRepo(root, policy)).manifests.python.pyprojectToml, true);
+    writeFileSync(path.join(root, "requirements.txt"), "package-name\n");
+    assert.equal((await scanRepo(root, policy)).manifests.python.requirementsTxt, true);
+    writeFileSync(path.join(root, "Cargo.lock"), "");
+    assert.equal((await scanRepo(root, policy)).manifests.rust.cargoToml, false);
+    writeFileSync(path.join(root, "Cargo.toml"), "");
+    assert.equal((await scanRepo(root, policy)).manifests.rust.cargoToml, true);
+    assert.equal((await scanRepo("fixtures/node-package")).package.name, "fixture-node-package");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("blocks sparse repositories missing required docs", async () => {
   const report = evaluate(await scanRepo("fixtures/sparse"));
   assert.equal(report.recommendation, "block");
