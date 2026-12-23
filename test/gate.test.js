@@ -39,6 +39,14 @@ test("detects bounded root Python and Rust manifest presence in reports", async 
     assert.equal((await scanRepo(root, policy)).manifests.rust.cargoToml, false);
     writeFileSync(path.join(root, "Cargo.toml"), "");
     assert.equal((await scanRepo(root, policy)).manifests.rust.cargoToml, true);
+    assert.deepEqual((await scanRepo("fixtures/python-pyproject", policy)).manifests, { python: { pyprojectToml: true, requirementsTxt: false }, rust: { cargoToml: false } });
+    assert.deepEqual((await scanRepo("fixtures/python-requirements", policy)).manifests, { python: { pyprojectToml: false, requirementsTxt: true }, rust: { cargoToml: false } });
+    assert.deepEqual((await scanRepo("fixtures/rust-project", policy)).manifests, { python: { pyprojectToml: false, requirementsTxt: false }, rust: { cargoToml: true } });
+    assert.deepEqual((await scanRepo("fixtures/rust-lock-only", policy)).manifests, { python: { pyprojectToml: false, requirementsTxt: false }, rust: { cargoToml: false } });
+    assert.deepEqual((await scanRepo("fixtures/metadata-empty", policy)).manifests, { python: { pyprojectToml: false, requirementsTxt: false }, rust: { cargoToml: false } });
+    const json = renderReport(evaluate(await scanRepo("fixtures/python-requirements", policy), policy), "json");
+    assert.match(json, /"requirementsTxt": true/);
+    assert.match(renderMarkdown(evaluate(await scanRepo("fixtures/rust-project", policy), policy)), /Rust Cargo\.toml: present/);
     assert.equal((await scanRepo("fixtures/node-package")).package.name, "fixture-node-package");
   } finally {
     rmSync(root, { recursive: true, force: true });

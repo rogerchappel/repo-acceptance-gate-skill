@@ -69,6 +69,9 @@ The CLI does not publish packages, create tags, modify branch protection, call L
 
 ## Limitations
 
+The detector recognizes a bounded set of root-level language metadata filenames: `pyproject.toml` and `requirements.txt` independently indicate Python metadata, and `Cargo.toml` indicates a Rust project manifest. `Cargo.lock` alone does not count. These are presence signals only: the tool does not inspect contents, discover nested projects, infer test/build quality, run language tools, or resolve dependencies. Python `setup.cfg` and `setup.py` are not currently detected.
+
+
 The scanner reports root-level Python `pyproject.toml` and `requirements.txt` as independent presence signals and Rust `Cargo.toml` as a project manifest. A `Cargo.lock` alone is not a project signal. These checks only confirm a regular file exists: they do not parse metadata, discover nested projects, inspect `setup.cfg` or `setup.py`, execute language tools, or infer build and test quality. Non-Node repositories still get docs and fixture checks but fewer command hints.
 
 ## Verification
