@@ -15,13 +15,36 @@ export function renderMarkdown(report) {
   for (const check of report.checks) {
     lines.push(`| ${escapeTableCell(check.id)} | ${check.pass ? "pass" : "missing"} | ${escapeTableCell(check.message)} |`);
   }
-  lines.push("", "## Language manifests", "", `- Python pyproject.toml: ${report.manifests?.python?.pyprojectToml ? "present" : "absent"}`, `- Python requirements.txt: ${report.manifests?.python?.requirementsTxt ? "present" : "absent"}`, `- Rust Cargo.toml: ${report.manifests?.rust?.cargoToml ? "present" : "absent"}`, "", "## Commands", "");
+  lines.push("", "## Commands", "");
   for (const [name, command] of Object.entries(report.commands)) {
     lines.push(`- npm run ${renderCodeSpan(name)}: ${renderCodeSpan(command)}`);
   }
   if (!Object.keys(report.commands).length) lines.push("No required package scripts detected.");
   if (report.summary.blockers.length) lines.push("", "## Blockers", "", ...report.summary.blockers.map((item) => `- ${item}`));
   return lines.join("\n") + "\n";
+}
+
+export function renderSarif(report) {
+  const results = report.checks
+    .filter((check) => !check.pass)
+    .map((check) => ({
+      ruleId: check.id,
+      level: report.recommendation === "block" ? "error" : "warning",
+      message: { text: check.message },
+    }));
+  const rules = report.checks.map((check) => ({
+    id: check.id,
+    shortDescription: { text: check.message },
+  }));
+  return JSON.stringify({
+    $schema: "https://json.schemastore.org/sarif-2.1.0.json",
+    version: "2.1.0",
+    runs: [{
+      tool: { driver: { name: "repo-acceptance-gate", rules } },
+      results,
+      properties: { recommendation: report.recommendation },
+    }],
+  }, null, 2) + "\n";
 }
 
 function escapeTableCell(value) {
@@ -37,5 +60,7 @@ function renderCodeSpan(value) {
 }
 
 export function renderReport(report, format = "markdown") {
-  return format === "json" ? JSON.stringify(report, null, 2) + "\n" : renderMarkdown(report);
+  if (format === "json") return JSON.stringify(report, null, 2) + "\n";
+  if (format === "sarif") return renderSarif(report);
+  return renderMarkdown(report);
 }

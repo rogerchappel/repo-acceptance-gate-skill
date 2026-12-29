@@ -10,13 +10,14 @@ npm run release:check
 npm run smoke
 node src/cli.js check . --format markdown
 node src/cli.js check . --format json
+node src/cli.js check . --format sarif
 node src/cli.js init-policy --out gate.policy.json
 node src/cli.js check . --policy gate.policy.json --fail-on block
 ```
 
 `check` and `explain` accept one optional repository root (default: `.`). Their
 `--policy`, `--format`, and `--fail-on` options may appear before or after that
-root. `--format` accepts `markdown` or `json`; `--fail-on` accepts `ship`,
+root. `--format` accepts `markdown`, `json`, or `sarif` (SARIF 2.1.0); `--fail-on` accepts `ship`,
 `incubate`, or `block`. `init-policy` accepts `--out <path>`.
 
 Unknown options, extra positional arguments, unsupported values, and options

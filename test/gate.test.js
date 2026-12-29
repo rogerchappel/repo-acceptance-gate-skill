@@ -177,6 +177,19 @@ test("CLI prints help without scanning the current repo", () => {
   assert.match(result.stdout, /check\|explain\|init-policy/);
 });
 
+test("CLI emits SARIF 2.1.0 findings without changing the recommendation", () => {
+  const result = runCli("check", "fixtures/sparse", "--format", "sarif");
+
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, "");
+  const sarif = JSON.parse(result.stdout);
+  assert.equal(sarif.version, "2.1.0");
+  assert.equal(sarif.runs[0].tool.driver.name, "repo-acceptance-gate");
+  assert.equal(sarif.runs[0].properties.recommendation, "block");
+  assert.ok(sarif.runs[0].results.length > 0);
+  assert.ok(sarif.runs[0].results.every((finding) => finding.level === "error"));
+});
+
 test("CLI emits JSON acceptance evidence for the complete fixture", () => {
   const result = spawnSync(process.execPath, ["src/cli.js", "check", "fixtures/node-package", "--format", "json"], {
     cwd: new URL("..", import.meta.url),
