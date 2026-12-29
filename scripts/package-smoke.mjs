@@ -47,7 +47,7 @@ try {
   assert.ok(existsSync(installedBin), "Packed package did not install the declared repo-acceptance-gate bin");
 
   const help = execFileSync(installedBin, ["--help"], { encoding: "utf8" });
-  assert.match(help, /repo-acceptance-gate <check\|explain\|init-policy>/);
+  assert.match(help, /repo-acceptance-gate <check\|explain\|init-policy\|pr-snippet>/);
 
   const fixture = join(installedPackage, "fixtures", "node-package");
   const result = JSON.parse(execFileSync(installedBin, ["check", fixture, "--format", "json"], {
