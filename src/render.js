@@ -15,7 +15,7 @@ export function renderMarkdown(report) {
   for (const check of report.checks) {
     lines.push(`| ${escapeTableCell(check.id)} | ${check.pass ? "pass" : "missing"} | ${escapeTableCell(check.message)} |`);
   }
-  lines.push("", "## Commands", "");
+  lines.push("", "## Language manifests", "", `- Python pyproject.toml: ${report.manifests?.python?.pyprojectToml ? "present" : "absent"}`, `- Python requirements.txt: ${report.manifests?.python?.requirementsTxt ? "present" : "absent"}`, `- Rust Cargo.toml: ${report.manifests?.rust?.cargoToml ? "present" : "absent"}`, "", "## Commands", "");
   for (const [name, command] of Object.entries(report.commands)) {
     lines.push(`- npm run ${renderCodeSpan(name)}: ${renderCodeSpan(command)}`);
   }
