@@ -11,6 +11,7 @@ try {
   if (!command || command === "--help") help();
   else if (command === "check" || command === "explain") await check(args, command);
   else if (command === "init-policy") await initPolicy(args);
+  else if (command === "pr-snippet") await prSnippet(args);
   else throw new Error(`Unknown command: ${command}`);
 } catch (error) {
   console.error(error.message);
@@ -42,6 +43,37 @@ async function check(args, command) {
   const report = evaluate(await scanRepo(root, policy), policy);
   process.stdout.write(renderReport(report, options.format || "markdown"));
   if (options["fail-on"] && report.recommendation === options["fail-on"]) process.exitCode = 2;
+}
+
+async function prSnippet(args) {
+  const { positional, options } = parseArgs(args, {
+    command: "pr-snippet",
+    options: ["format", "out"],
+    maxPositionals: 1,
+  });
+  if (options.format && options.format !== "markdown") {
+    throw new Error(`Unsupported value for --format: ${options.format} (expected markdown)`);
+  }
+  const root = positional[0] || ".";
+  const report = evaluate(await scanRepo(root));
+  const snippet = [
+    "## Acceptance summary",
+    "",
+    `- Recommendation: **${report.recommendation}**`,
+    `- Checks: ${report.summary.passCount}/${report.summary.totalChecks} passed`,
+    `- Blockers: ${report.summary.blockers.length ? report.summary.blockers.join("; ") : "none"}`,
+    "",
+    "## Verification",
+    "",
+    "```sh",
+    "npm test",
+    "npm run check",
+    "npm run smoke",
+    "```",
+    "",
+  ].join("\n");
+  if (options.out) await writeFile(options.out, snippet);
+  else process.stdout.write(snippet);
 }
 
 async function initPolicy(args) {
@@ -85,5 +117,5 @@ function parseArgs(args, { command, options: supportedOptions, maxPositionals })
 }
 
 function help() {
-  process.stdout.write("repo-acceptance-gate <check|explain|init-policy>\n");
+  process.stdout.write("repo-acceptance-gate <check|explain|init-policy|pr-snippet>\n");
 }
