@@ -25,8 +25,8 @@ async function check(args, command) {
     maxPositionals: 1,
   });
   const root = positional[0] || ".";
-  if (options.format && !["markdown", "json"].includes(options.format)) {
-    throw new Error(`Unsupported value for --format: ${options.format} (expected markdown or json)`);
+  if (options.format && !["markdown", "json", "sarif"].includes(options.format)) {
+    throw new Error(`Unsupported value for --format: ${options.format} (expected markdown, json, or sarif)`);
   }
   if (options["fail-on"] && !["ship", "incubate", "block"].includes(options["fail-on"])) {
     throw new Error(`Unsupported value for --fail-on: ${options["fail-on"]} (expected ship, incubate, or block)`);
