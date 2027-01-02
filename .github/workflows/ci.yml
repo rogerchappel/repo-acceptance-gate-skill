@@ -13,6 +13,7 @@ jobs:
   release-check:
     name: Release check (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
